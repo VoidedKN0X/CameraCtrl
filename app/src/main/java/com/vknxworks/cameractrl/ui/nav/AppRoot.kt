@@ -22,7 +22,7 @@ fun AppRoot() {
     val navController = rememberNavController()
     val navigator = remember(navController) { Navigator(navController) }
     CompositionLocalProvider(LocalNavigator provides navigator) {
-        Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+        Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
             NavHost(navController, startDestination = CameraRoute) {
                 composable<CameraRoute> { CameraScreen() }
                 composable<ModesRoute> { ModesScreen() }
