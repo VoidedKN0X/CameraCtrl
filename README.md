@@ -36,7 +36,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **No location, ever:** CameraCtrl doesn't have the location permission
 - **App lock** with its own PIN and optional fingerprint unlock, and **Hide in screenshots** / **Hide in recent apps** (all off until you turn them on)
 - **English, Dutch, French and German:** CameraCtrl follows your phone's language (Dutch, French or German when your phone is set to one of them, English otherwise); you can also pick one for CameraCtrl alone in Android's per-app language setting (Settings > System > Languages > App languages)
-- **Ctrl / Signal look**, shared by every Ctrl app: dark and light, high contrast, one violet accent, Space Grotesk and JetBrains Mono
+- **Ctrl / Pulse look**, shared by every Ctrl app: dark and light, high contrast, one violet accent, Instrument Sans and JetBrains Mono
 
 ## What your phone allows
 
@@ -202,4 +202,4 @@ CameraCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © 
 
 QR codes and barcodes are decoded with [ZXing](https://github.com/zxing/zxing) core, under the Apache License 2.0.
 
-Fonts, bundled in the app (nothing is downloaded): [Space Grotesk](https://github.com/floriankarsten/space-grotesk) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the SIL Open Font License 1.1 ([FONT-LICENSE-SpaceGrotesk.txt](FONT-LICENSE-SpaceGrotesk.txt), [FONT-LICENSE-JetBrainsMono.txt](FONT-LICENSE-JetBrainsMono.txt)).
+Fonts, bundled in the app (nothing is downloaded): [Instrument Sans](https://github.com/Instrument/instrument-sans) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the SIL Open Font License 1.1 ([FONT-LICENSE-InstrumentSans.txt](FONT-LICENSE-InstrumentSans.txt), [FONT-LICENSE-JetBrainsMono.txt](FONT-LICENSE-JetBrainsMono.txt)).
