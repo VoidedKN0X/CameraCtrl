@@ -1,5 +1,12 @@
 package com.vknxworks.cameractrl.ui.theme
 
+import androidx.compose.ui.composed
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.animation.core.animateFloatAsState
@@ -130,4 +137,34 @@ fun CtrlHeroRing(
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = stroke * 2), content = content)
     }
+}
+
+/**
+ * The screen background with the accent glow, placed against the whole window: any full-screen page,
+ * scaffold, header or lock screen that used to paint the plain background paints this instead, so the
+ * glow is the same everywhere and lines up with the root's, with no seams, while still hiding whatever
+ * scrolls underneath.
+ */
+fun Modifier.pulseBackground(): Modifier = composed {
+    val bg = MaterialTheme.colorScheme.background
+    val glow = PulseColors.Glow
+    val dark = bg.luminance() < 0.5f
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    var windowWidth by remember { mutableStateOf(0f) }
+    this
+        .onGloballyPositioned {
+            origin = it.positionInWindow()
+            windowWidth = it.findRootCoordinates().size.width.toFloat()
+        }
+        .drawBehind {
+            drawRect(bg)
+            val w = if (windowWidth > 0f) windowWidth else size.width
+            val r = w * 0.95f
+            val c = Offset(w * 0.25f - origin.x, -origin.y)
+            drawCircle(
+                Brush.radialGradient(0f to glow.copy(alpha = if (dark) 0.20f else 0.16f), 1f to Color.Transparent, center = c, radius = r),
+                radius = r,
+                center = c,
+            )
+        }
 }
