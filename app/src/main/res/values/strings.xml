@@ -274,4 +274,7 @@
     <string name="backup_item_night">Night mode</string>
     <string name="backup_item_interval">Interval shooting</string>
     <string name="ok">OK</string>
+    <string name="pulse_appearance">Appearance</string>
+    <string name="pulse_wallpaper">Colour from wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
 </resources>
