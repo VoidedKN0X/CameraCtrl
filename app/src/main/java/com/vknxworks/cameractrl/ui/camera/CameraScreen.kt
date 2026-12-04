@@ -1,4 +1,7 @@
 package com.vknxworks.cameractrl.ui.camera
+import com.vknxworks.cameractrl.ui.theme.secretTaps
+import com.vknxworks.cameractrl.ui.theme.EggKind
+import com.vknxworks.cameractrl.ui.theme.rememberEgg
 
 import android.Manifest
 import android.app.KeyguardManager
@@ -218,6 +221,9 @@ fun CameraScreen(launch: CameraLaunch = CameraLaunch()) {
 @Composable
 private fun Viewfinder(lenses: List<Lens>, mode: Mode, run: IntervalState, launch: CameraLaunch, setMode: (Mode) -> Unit) {
     val context = LocalContext.current
+    // Easter egg: ten quick taps on the shutter.
+    val egg = rememberEgg()
+    val film = stringResource(R.string.egg_spielberg)
     val c = context.container
     // No navigation from the lock screen or for another app's photo (those windows have no You page or Settings).
     val nav = if (launch.restricted) null else LocalNavigator.current
@@ -664,7 +670,7 @@ private fun Viewfinder(lenses: List<Lens>, mode: Mode, run: IntervalState, launc
                     else -> LastCapture(cam.lastUri, cam.lastIsVideo)
                 }
                 if (mode == Mode.SCAN) Spacer(Modifier.size(78.dp))
-                else Shutter(mode, cam.recording, enabled = cam.ready && !cam.busy, onClick = ::shoot)
+                else Box(Modifier.secretTaps(10, 700) { egg.fire(film, EggKind.Gold) }) { Shutter(mode, cam.recording, enabled = cam.ready && !cam.busy, onClick = ::shoot) }
                 RoundIcon(Icons.Outlined.Cameraswitch, stringResource(R.string.switch_camera), enabled = !cam.recording && !cam.busy && lenses.any { (it.facing == CameraMetadata.LENS_FACING_FRONT) != front }) {
                     front = !front
                     lensKey = null
