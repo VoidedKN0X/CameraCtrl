@@ -1,4 +1,10 @@
 package com.vknxworks.cameractrl.ui.nav
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.Box
 
 import com.vknxworks.cameractrl.ui.theme.pulseBackground
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,12 +29,22 @@ fun AppRoot() {
     val navigator = remember(navController) { Navigator(navController) }
     CompositionLocalProvider(LocalNavigator provides navigator) {
         Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
+            // The viewfinder runs edge to edge; the other screens keep clear of side navigation buttons and the cutout.
             NavHost(navController, startDestination = CameraRoute) {
                 composable<CameraRoute> { CameraScreen() }
-                composable<ModesRoute> { ModesScreen() }
-                composable<YouRoute> { YouScreen() }
-                composable<SettingsRoute> { SettingsScreen() }
+                composable<ModesRoute> { Box(Modifier.windowInsetsPadding(sideInsets())) { ModesScreen() } }
+                composable<YouRoute> { Box(Modifier.windowInsetsPadding(sideInsets())) { YouScreen() } }
+                composable<SettingsRoute> { Box(Modifier.windowInsetsPadding(sideInsets())) { SettingsScreen() } }
             }
         }
     }
 }
+
+/**
+ * Sideways, the navigation buttons and the camera cutout sit at the left or right edge: the screens keep clear of
+ * them (the background still runs edge to edge).
+ */
+@Composable
+private fun sideInsets(): androidx.compose.foundation.layout.WindowInsets =
+    androidx.compose.foundation.layout.WindowInsets.navigationBars.union(androidx.compose.foundation.layout.WindowInsets.displayCutout)
+        .only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal)

@@ -4,7 +4,15 @@ What changed in each CameraCtrl release. Every release on the [Releases page](ht
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## Unreleased
+## v0.11.1 (2026-12-15)
+
+Checked on a phone with a debug build before this release was published, without the camera permission: Back, landscape, large text, Dutch and scrolling the camera permission screen. The settings switch change is checked in code only.
+
+### Fixed
+- **Back tapped twice quickly** on a screen could also close the screen under it and leave an empty screen. Back is now ignored while a screen is still closing, and never closes the first screen.
+- **Landscape:** the modes, You and Settings screens keep clear of the navigation buttons and the camera cutout at the side of the screen; the viewfinder still runs edge to edge.
+- **Empty and error messages** scroll when large text or landscape doesn't fit them on screen, so their button is always reachable.
+- **Settings switches** show their whole explanation instead of cutting it after three lines.
 
 ### Documentation
 - README: the Ctrl series table now lists DiagCtrl, the new offline phone test and report app. Docs only; the app itself is unchanged.
