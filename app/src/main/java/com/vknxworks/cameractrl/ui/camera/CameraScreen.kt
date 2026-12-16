@@ -86,10 +86,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -485,13 +490,16 @@ private fun Viewfinder(lenses: List<Lens>, mode: Mode, run: IntervalState, launc
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         Column(Modifier.fillMaxSize()) {
             // ---------- Top bar ----------
+            // The icons sit side by side without gaps (36 x 40 dp targets around 22 dp glyphs), so on a 360 dp wide
+            // phone the format pill shows whole next to six icons. More pills than fit (max resolution, bracketing)
+            // scroll sideways, and the edge they continue under fades out instead of cutting a pill off.
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                val pillScroll = rememberScrollState()
                 Row(
-                    Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                    Modifier.weight(1f).padding(end = 4.dp).fadingEdges(pillScroll).horizontalScroll(pillScroll),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -550,6 +558,7 @@ private fun Viewfinder(lenses: List<Lens>, mode: Mode, run: IntervalState, launc
                 }
                 if (!launch.restricted) {
                     IconToggle(Icons.Outlined.Info, stringResource(R.string.modes_title), false) { nav?.navigate(ModesRoute) }
+                    Spacer(Modifier.width(6.dp))
                     ProfileButton()
                 }
             }
@@ -825,13 +834,30 @@ internal fun Pill(text: String, active: Boolean, enabled: Boolean = true, onClic
             .background(if (active) CtrlColors.Accent else Color(0x33FFFFFF))
             .clickable(enabled = enabled, onClick = onClick)
             .alpha(if (enabled) 1f else 0.5f)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
     )
 }
 
+/**
+ * Fades a sideways-scrolling row out at the edges it continues under (24 dp), so what is cut off there reads as
+ * "there is more" and not as a clipped pill. Nothing changes while everything fits.
+ */
+private fun Modifier.fadingEdges(scroll: androidx.compose.foundation.ScrollState): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val w = 24.dp.toPx()
+        if (scroll.canScrollBackward) {
+            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = w), blendMode = BlendMode.DstIn)
+        }
+        if (scroll.canScrollForward) {
+            drawRect(Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - w, endX = size.width), blendMode = BlendMode.DstIn)
+        }
+    }
+
 @Composable
 private fun IconToggle(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean, badge: String? = null, onClick: () -> Unit) {
-    Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(width = 36.dp, height = 40.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, label, tint = if (active) CtrlColors.Accent else Ink, modifier = Modifier.size(22.dp))
         if (badge != null) {
             Text(badge, color = Ink, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 4.dp))
