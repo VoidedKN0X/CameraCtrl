@@ -56,18 +56,6 @@ Android lets each phone maker decide which camera modes other apps may use. Came
 
 **Automatic updates:** on your phone, tap the Obtainium button above. Install [Obtainium](https://github.com/ImranR98/Obtainium) first; the button adds CameraCtrl and installs every new release for you. If the button doesn't open the app, add `https://github.com/VoidedKN0X/CameraCtrl` in Obtainium by hand.
 
-## Getting started
-
-- **Shoot:** tap the shutter. The chip at the top left switches between RAW+JPEG, RAW and JPEG; **MAX RES** appears on lenses that have a maximum resolution mode.
-- **Modes:** the row at the bottom: **PHOTO**, **NIGHT**, **VIDEO**, **INTERVAL** and **SCAN**. Night and Interval show their options above the shutter (handheld or tripod; interval, when to stop, photos or video). While an interval run is going, the screen shows the last shot and the progress instead of the preview; **Dim screen** turns it black until you tap it, and **Stop** ends the run (a timelapse video is then finished and saved).
-- **Lenses:** the row above the shutter: **AUTO** is the phone's multi-camera (pinch to zoom), the numbers are the single lenses.
-- **Pro:** tap **PRO** for ISO, shutter, focus, white balance and EV. **AUTO** gives exposure back to the camera.
-- **Camera modes:** the info button at the top shows what each lens offers.
-- **Flash:** the flash button at the top cycles off, automatic and on (Photo mode). **BKT** turns on exposure bracketing and picks how many photos.
-- **Settings** (profile picture): format, RAW profile, maximum resolution, JPEG quality, timer, grid, shutter sound, volume keys, zero shutter lag, Ultra HDR, close-up switching, histogram, focus peaking, level, video resolution, frame rate, codec, stabilisation and HDR, the settings file, and privacy.
-
-Photos are saved in **DCIM/CameraCtrl**, videos in **Movies/CameraCtrl**.
-
 ## Is it safe to install?
 
 - **Open source.** All of CameraCtrl's code is in this repo, under the GPL-3.0 licence. Anyone can read it.
@@ -99,6 +87,18 @@ Photos are saved in **DCIM/CameraCtrl**, videos in **Movies/CameraCtrl**.
 
 See [Privacy](#privacy) for what happens to your data.
 
+## Getting started
+
+- **Shoot:** tap the shutter. The chip at the top left switches between RAW+JPEG, RAW and JPEG; **MAX RES** appears on lenses that have a maximum resolution mode.
+- **Modes:** the row at the bottom: **PHOTO**, **NIGHT**, **VIDEO**, **INTERVAL** and **SCAN**. Night and Interval show their options above the shutter (handheld or tripod; interval, when to stop, photos or video). While an interval run is going, the screen shows the last shot and the progress instead of the preview; **Dim screen** turns it black until you tap it, and **Stop** ends the run (a timelapse video is then finished and saved).
+- **Lenses:** the row above the shutter: **AUTO** is the phone's multi-camera (pinch to zoom), the numbers are the single lenses.
+- **Pro:** tap **PRO** for ISO, shutter, focus, white balance and EV. **AUTO** gives exposure back to the camera.
+- **Camera modes:** the info button at the top shows what each lens offers.
+- **Flash:** the flash button at the top cycles off, automatic and on (Photo mode). **BKT** turns on exposure bracketing and picks how many photos.
+- **Settings** (profile picture): format, RAW profile, maximum resolution, JPEG quality, timer, grid, shutter sound, volume keys, zero shutter lag, Ultra HDR, close-up switching, histogram, focus peaking, level, video resolution, frame rate, codec, stabilisation and HDR, the settings file, and privacy.
+
+Photos are saved in **DCIM/CameraCtrl**, videos in **Movies/CameraCtrl**.
+
 ## App lock
 
 Turn the app lock on under **Settings > Privacy and security > App lock**. It's off until you turn it on.
@@ -123,6 +123,10 @@ Turn the app lock on under **Settings > Privacy and security > App lock**. It's 
 - Night mode and the timelapse video are made on the phone. The QR scanner decodes codes on the phone with ZXing; nothing is looked up online, and a link only opens in your browser when you tap Open.
 - Settings are in CameraCtrl's private storage. Android backups don't include them, and CameraCtrl is left out of Android's cloud backup and its phone-to-phone transfer.
 - The Support, Report a bug, Source code and Licence links on the You page open in your browser, only when you tap them.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/CameraCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## How CameraCtrl is made
 
