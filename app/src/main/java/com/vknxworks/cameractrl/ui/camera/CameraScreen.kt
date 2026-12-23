@@ -101,6 +101,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -887,7 +888,9 @@ private fun Shutter(mode: Mode, recording: Boolean, enabled: Boolean, onClick: (
     val inner by animateFloatAsState(if (recording) 0.45f else 0.82f, label = "shutter")
     Box(
         Modifier.size(78.dp).clip(CircleShape).border(BorderStroke(4.dp, Ink), CircleShape)
-            .clickable(enabled = enabled || recording, onClick = onClick, onClickLabel = label)
+            .clickable(enabled = enabled || recording, onClick = onClick, role = Role.Button)
+            // The name for TalkBack, in every mode: the picture inside only exists in some of them.
+            .semantics { contentDescription = label }
             .alpha(if (enabled || recording) 1f else 0.5f),
         contentAlignment = Alignment.Center,
     ) {
@@ -896,9 +899,9 @@ private fun Shutter(mode: Mode, recording: Boolean, enabled: Boolean, onClick: (
                 .clip(if (recording) RoundedCornerShape(8.dp) else CircleShape)
                 .background(if (mode == Mode.VIDEO) Color(0xFFE5483B) else Ink),
         )
-        if (mode == Mode.VIDEO && !recording) Icon(Icons.Outlined.Videocam, label, tint = Ink, modifier = Modifier.size(26.dp))
-        if (mode == Mode.NIGHT) Icon(Icons.Outlined.NightsStay, label, tint = Color.Black, modifier = Modifier.size(26.dp))
-        if (mode == Mode.INTERVAL) Icon(Icons.Outlined.Timelapse, label, tint = Color.Black, modifier = Modifier.size(26.dp))
+        if (mode == Mode.VIDEO && !recording) Icon(Icons.Outlined.Videocam, null, tint = Ink, modifier = Modifier.size(26.dp))
+        if (mode == Mode.NIGHT) Icon(Icons.Outlined.NightsStay, null, tint = Color.Black, modifier = Modifier.size(26.dp))
+        if (mode == Mode.INTERVAL) Icon(Icons.Outlined.Timelapse, null, tint = Color.Black, modifier = Modifier.size(26.dp))
     }
 }
 

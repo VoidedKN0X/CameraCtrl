@@ -4,6 +4,19 @@ What changed in each CameraCtrl release. Every release on the [Releases page](ht
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.11.2 (2026-12-23)
+
+Seen on a Galaxy S9 with the code of this version: the update from 0.11.1 with the chosen photo format kept, the shutter button's name in photo, night, video and interval mode, a RAW+JPEG photo and a bracket of three (the right files are saved, without a location in the JPEGs), and recording a video started and stopped with the button. The phone was lying in the dark, so nothing is known about how the pictures look. Seen on a build just before it, without the new button name: a night photo, the Camera modes page in English dark, German light, French large text and Dutch landscape, and the camera's lock-screen version without that page. Not tried: TalkBack itself, scanning, interval shooting, and the setting names at the largest text size.
+
+### Fixed
+- **TalkBack:** the shutter button now has a name in every mode; in photo mode and while recording a video it had none.
+- **Largest text sizes:** the names of settings are no longer cut after two lines.
+- **Settings rows:** a switch's icon has the same tile as the rows around it, and rows that only tell you something show their whole text.
+- Text fields ask the keyboard not to learn from what you type.
+
+### Behind the scenes
+- Releases are now signed with APK Signature Scheme v3 as well as v2 (same key: installs as an update). Every release build is checked for unexpected permissions, libraries with known vulnerabilities and logging, and the unit tests run before a release is built.
+
 ## v0.11.1 (2026-12-15)
 
 Checked on a phone with a debug build before this release was published, without the camera permission: Back, landscape, large text, Dutch and scrolling the camera permission screen. The settings switch change is checked in code only.
