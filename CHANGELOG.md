@@ -4,6 +4,13 @@ What changed in each CameraCtrl release. Every release on the [Releases page](ht
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.11.3 (2026-12-23)
+
+Seen on a Galaxy S9 with the code of this version: in the background CameraCtrl no longer wakes up (0.11.2: about 700 times in 40 seconds, three measurements), the update from 0.11.2 keeps the chosen photo format, and a RAW+JPEG photo is saved after leaving the app and coming back. Not tried: whether a photo taken with the phone held sideways is turned the right way after coming back, and the horizon line.
+
+### Fixed
+- **CameraCtrl kept using a little battery after you left it.** The motion sensor that tells how you hold the phone (and the one for the horizon line, if that is on) kept running in the background until Android ended the app. Both now stop when you leave the viewfinder and start again when you come back.
+
 ## v0.11.2 (2026-12-23)
 
 Seen on a Galaxy S9 with the code of this version: the update from 0.11.1 with the chosen photo format kept, the shutter button's name in photo, night, video and interval mode, a RAW+JPEG photo and a bracket of three (the right files are saved, without a location in the JPEGs), and recording a video started and stopped with the button. The phone was lying in the dark, so nothing is known about how the pictures look. Seen on a build just before it, without the new button name: a night photo, the Camera modes page in English dark, German light, French large text and Dutch landscape, and the camera's lock-screen version without that page. Not tried: TalkBack itself, scanning, interval shooting, and the setting names at the largest text size.

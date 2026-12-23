@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +52,7 @@ import com.vknxworks.cameractrl.ui.components.CtrlButton
 import com.vknxworks.cameractrl.ui.components.CtrlSecondaryButton
 import com.vknxworks.cameractrl.ui.theme.CtrlColors
 import com.vknxworks.cameractrl.ui.theme.CtrlType
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -137,18 +137,18 @@ internal fun Histogram(bins: IntArray, modifier: Modifier = Modifier) {
 
 /**
  * The level: the phone's tilt from the accelerometer (gravity), or null when it's off or the phone lies flat.
- * Listens only while [enabled].
+ * Listens only while [enabled] and in front.
  */
 @Composable
 internal fun rememberTilt(enabled: Boolean): Float? {
     val context = LocalContext.current
     var tilt by remember { mutableStateOf<Float?>(null) }
-    DisposableEffect(enabled) {
+    LifecycleResumeEffect(enabled) {
         val sm = context.getSystemService(SensorManager::class.java)
         val sensor = sm?.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         if (!enabled || sm == null || sensor == null) {
             tilt = null
-            return@DisposableEffect onDispose { }
+            return@LifecycleResumeEffect onPauseOrDispose { }
         }
         var smooth: Float? = null
         val listener = object : SensorEventListener {
@@ -164,7 +164,7 @@ internal fun rememberTilt(enabled: Boolean): Float? {
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
         sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
-        onDispose {
+        onPauseOrDispose {
             sm.unregisterListener(listener)
             tilt = null
         }

@@ -109,6 +109,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -247,16 +248,17 @@ private fun Viewfinder(lenses: List<Lens>, mode: Mode, run: IntervalState, launc
     val activity = context.findActivity()
     DisposableEffect(activity) {
         activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        onDispose { activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+    }
+    // The motion sensor only while the viewfinder is in front: it would keep waking the app in the background.
+    LifecycleResumeEffect(controller) {
         val listener = object : OrientationEventListener(context) {
             override fun onOrientationChanged(o: Int) {
                 if (o != ORIENTATION_UNKNOWN) controller.orientation = ((o + 45) / 90 * 90) % 360
             }
         }
         listener.enable()
-        onDispose {
-            listener.disable()
-            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        }
+        onPauseOrDispose { listener.disable() }
     }
 
     var front by rememberSaveable { mutableStateOf(false) }
