@@ -79,6 +79,7 @@ import com.vknxworks.cameractrl.scan.ScanContent
 import com.vknxworks.cameractrl.scan.Scanned
 import com.vknxworks.cameractrl.ui.common.formatDuration
 import com.vknxworks.cameractrl.ui.common.launch
+import com.vknxworks.cameractrl.ui.common.rememberOnScreen
 import com.vknxworks.cameractrl.ui.components.CtrlBottomSheet
 import com.vknxworks.cameractrl.ui.components.CtrlButton
 import com.vknxworks.cameractrl.ui.components.CtrlSecondaryButton
@@ -199,7 +200,8 @@ internal fun IntervalRunScreen(run: IntervalState, onStop: () -> Unit) {
         }
     }
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
-    LaunchedEffect(Unit) { while (true) { now = SystemClock.elapsedRealtime(); delay(500) } }
+    val onScreen = rememberOnScreen()
+    LaunchedEffect(Unit) { while (true) { onScreen(); now = SystemClock.elapsedRealtime(); delay(500) } }
     val cfg = run.config
     val expected = cfg?.plan?.expectedShots
 

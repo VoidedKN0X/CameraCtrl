@@ -4,6 +4,13 @@ What changed in each CameraCtrl release. Every release on the [Releases page](ht
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.11.4 (2026-12-23)
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9: updating from 0.11.3 with the app lock on, without letting the app use the camera. Not tried: an interval series, where the change is.
+
+### Fixed
+- **Interval photos:** the seconds to the next photo are only counted down while CameraCtrl is on screen. The series itself is unchanged.
+
 ## v0.11.3 (2026-12-23)
 
 Seen on a Galaxy S9 with the code of this version: in the background CameraCtrl no longer wakes up (0.11.2: about 700 times in 40 seconds, three measurements), the update from 0.11.2 keeps the chosen photo format, and a RAW+JPEG photo is saved after leaving the app and coming back. Not tried: whether a photo taken with the phone held sideways is turned the right way after coming back, and the horizon line.
