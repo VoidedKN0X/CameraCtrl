@@ -60,6 +60,13 @@ class AppContainer(val context: Context) {
     }
 
     /**
+     * The key behind the PIN can't be used any more and the fingerprint doesn't open the lock either. Unlike "Forgot
+     * PIN?" everything stays: nothing here is encrypted with that key. The old lock stays until [pin] is saved, so cut
+     * off before that, this can be done again.
+     */
+    suspend fun replaceLostLock(pin: String): Unit = withContext(Dispatchers.Default) { vault.setUp(pin) }
+
+    /**
      * "Forgot PIN?": the PIN can't be recovered, so CameraCtrl's settings are reset and the lock turned off.
      * Photos and videos you took are in your library and aren't touched.
      */
