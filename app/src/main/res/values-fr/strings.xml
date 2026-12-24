@@ -38,6 +38,12 @@
     <string name="err_in_use">Une autre appli utilise l\'appareil photo</string>
     <string name="err_config">Cet objectif ne peut pas combiner ces sorties. Essayez un autre format.</string>
     <string name="err_capture">Impossible d\'enregistrer. Réessayez.</string>
+    <string name="err_video_damaged">L\'enregistrement ne s\'est pas terminé correctement et n\'est peut-être pas lisible. Il est conservé dans Movies/CameraCtrl.</string>
+    <plurals name="kept_waiting">
+        <item quantity="one">%1$d photo ou vidéo n\'est pas encore dans votre bibliothèque. Elle est conservée ; touchez pour réessayer.</item>
+        <item quantity="many">%1$d photos et vidéos ne sont pas encore dans votre bibliothèque. Elles sont conservées ; touchez pour réessayer.</item>
+        <item quantity="other">%1$d photos et vidéos ne sont pas encore dans votre bibliothèque. Elles sont conservées ; touchez pour réessayer.</item>
+    </plurals>
 
     <!-- Pro -->
     <string name="auto">AUTO</string>

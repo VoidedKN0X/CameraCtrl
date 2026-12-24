@@ -17,6 +17,7 @@ class CameraCtrlApp : Application() {
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 AppLock.onForeground(container.vault.enabled, container.settings.settings.value.lockTimeout.millis)
+                container.retryKept()
             }
 
             override fun onStop(owner: LifecycleOwner) {

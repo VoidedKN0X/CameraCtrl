@@ -38,6 +38,11 @@
     <string name="err_in_use">Another app is using the camera</string>
     <string name="err_config">This lens can\'t combine these outputs. Try another format.</string>
     <string name="err_capture">Couldn\'t save. Try again.</string>
+    <string name="err_video_damaged">The recording didn\'t end properly and may not play. It\'s kept in Movies/CameraCtrl.</string>
+    <plurals name="kept_waiting">
+        <item quantity="one">%1$d photo or video isn\'t in your library yet. It\'s kept; tap to try again.</item>
+        <item quantity="other">%1$d photos and videos aren\'t in your library yet. They\'re kept; tap to try again.</item>
+    </plurals>
 
     <!-- Pro -->
     <string name="auto">AUTO</string>

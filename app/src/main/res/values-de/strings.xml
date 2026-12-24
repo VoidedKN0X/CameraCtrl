@@ -38,6 +38,11 @@
     <string name="err_in_use">Eine andere App verwendet die Kamera</string>
     <string name="err_config">Dieses Objektiv kann diese Ausgaben nicht kombinieren. Probier ein anderes Format.</string>
     <string name="err_capture">Speichern fehlgeschlagen. Versuch es noch einmal.</string>
+    <string name="err_video_damaged">Die Aufnahme wurde nicht richtig beendet und lässt sich vielleicht nicht abspielen. Sie liegt in Movies/CameraCtrl.</string>
+    <plurals name="kept_waiting">
+        <item quantity="one">%1$d Foto oder Video ist noch nicht in deiner Mediathek. Es ist gesichert; tippe, um es noch einmal zu versuchen.</item>
+        <item quantity="other">%1$d Fotos und Videos sind noch nicht in deiner Mediathek. Sie sind gesichert; tippe, um es noch einmal zu versuchen.</item>
+    </plurals>
 
     <!-- Pro -->
     <string name="auto">AUTO</string>

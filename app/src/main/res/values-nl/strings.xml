@@ -117,6 +117,11 @@
     <string name="err_in_use">Een andere app gebruikt de camera</string>
     <string name="err_config">Deze lens kan deze uitvoer niet combineren. Probeer een ander formaat.</string>
     <string name="err_capture">Bewaren lukte niet. Probeer opnieuw.</string>
+    <string name="err_video_damaged">De opname is niet goed afgesloten en speelt misschien niet af. Ze staat in Movies/CameraCtrl.</string>
+    <plurals name="kept_waiting">
+        <item quantity="one">%1$d foto of video staat nog niet in je bibliotheek. Hij is bewaard; tik om het opnieuw te proberen.</item>
+        <item quantity="other">%1$d foto\'s en video\'s staan nog niet in je bibliotheek. Ze zijn bewaard; tik om het opnieuw te proberen.</item>
+    </plurals>
 
     <string name="auto">AUTO</string>
     <string name="af">AF</string>

@@ -4,6 +4,16 @@ What changed in each CameraCtrl release. Every release on the [Releases page](ht
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.11.6 (2026-12-25)
+
+Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones. The camera was never opened: photos, night shots, timelapses and videos were made from drawn pictures. Tried: a library that refuses everything, where 0.11.5 lost the timelapse, the night photo and the photo, and this version kept them, said so in the viewfinder and saved them after a tap; a recorder that fails at the end or halfway, where 0.11.5 deleted the video; a video that stayed hidden; and closing the app by force right after a timelapse was finished, also across the update, and right after it was saved. A storage that is really full was not tried.
+
+### Fixed
+- **A photo or video that can't be saved in your library is no longer lost.** A finished timelapse or night photo was deleted then, and so was a photo you had just taken. CameraCtrl now keeps it in its own storage, says so in the viewfinder, and tries again when it starts, when you come back to it, and when you tap the message. Only when the phone is so full that there's no room for that either, a single photo is still lost, and CameraCtrl says that it couldn't save it.
+- **A video that doesn't end cleanly is no longer deleted.** It's saved in Movies/CameraCtrl, and if it doesn't seem to play CameraCtrl says so. Only when nothing at all was recorded there is nothing to keep, and it says that too.
+- A finished video that stays hidden because the library didn't answer is made visible later. Android deletes such a video after a week.
+- If CameraCtrl was closed after a timelapse or night photo was finished but before it was saved, it's saved at the next start. Unfinished ones, which nothing can open, are removed at the start after that.
+
 ## v0.11.5 (2026-12-24)
 
 Checked before this release was published, with test builds on a Samsung Galaxy S9: updating from 0.11.4 with the app lock on, a wrong and the right PIN and a second start, in builds shrunk like the released ones, without letting the app use the camera. In a debug build: the page for a lost key, that trying the PIN there doesn't count as a wrong try, and the digits with the phone on its side. The way back in with a fingerprint or by resetting the lock is the same code as in the other apps of the series; it was not tried in this app itself.

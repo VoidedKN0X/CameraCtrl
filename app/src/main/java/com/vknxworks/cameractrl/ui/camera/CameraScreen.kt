@@ -482,6 +482,8 @@ private fun Viewfinder(lenses: List<Lens>, mode: Mode, run: IntervalState, launc
     val aids = rememberFrameAids(textureView, settings.histogram && mode != Mode.SCAN, peakingOn, cam.ready)
     val tilt = rememberTilt(settings.level && mode != Mode.SCAN && resumed)
 
+    val waiting by c.kept.waiting.collectAsStateWithLifecycle()
+
     // The last interval run's result, shown for a moment.
     LaunchedEffect(run.resultUri, run.error, run.resultShots) {
         if (run.resultUri != null || run.error != null) {
@@ -631,6 +633,7 @@ private fun Viewfinder(lenses: List<Lens>, mode: Mode, run: IntervalState, launc
                             Tag(stringResource(R.string.night_last, cam.lastNightMerged), Scrim)
                         }
                         if (mode == Mode.SCAN && cam.scanned == null) Tag(stringResource(R.string.scan_hint), Scrim)
+                        if (waiting > 0) Box(Modifier.clip(RoundedCornerShape(8.dp)).clickable { c.retryKept() }) { Tag(pluralStringResource(R.plurals.kept_waiting, waiting, waiting), Color(0xCCB3261E)) }
                         run.error?.let { e -> Tag(stringResource(e), Color(0xCCB3261E)) }
                         if (run.resultUri != null) {
                             Tag(

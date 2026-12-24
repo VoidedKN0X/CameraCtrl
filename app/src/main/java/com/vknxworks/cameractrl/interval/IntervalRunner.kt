@@ -11,6 +11,7 @@ import com.vknxworks.cameractrl.camera.CameraController
 import com.vknxworks.cameractrl.camera.Manual
 import com.vknxworks.cameractrl.camera.Saver
 import com.vknxworks.cameractrl.camera.Setup
+import com.vknxworks.cameractrl.container
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -117,7 +117,8 @@ class IntervalRunner(private val context: Context, private val scope: CoroutineS
         cam.shutterSound = cfg.shutterSound
         cam.orientation = cfg.orientation
         val name = "CTRL_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + "_TIMELAPSE"
-        val tmp = File(context.cacheDir, "$name.mp4")
+        val kept = context.container.kept
+        val tmp = kept.part("$name.mp4")
         val encoder = if (cfg.video) TimelapseEncoder(tmp, cfg.uhd, cfg.hevc) else null
         var shots = 0
         var lastUri: Uri? = null
@@ -181,12 +182,13 @@ class IntervalRunner(private val context: Context, private val scope: CoroutineS
                 if (encoder != null) {
                     _state.update { it.copy(finishing = true) }
                     val made = withContext(encoderThread) { encoder.finish() }
-                    if (made) {
-                        resultUri = withContext(encoderThread) { Saver.saveVideoFile(context, tmp, "$name.mp4") }
-                        isVideo = resultUri != null
-                        if (resultUri == null && error == null) error = R.string.err_capture
+                    withContext(encoderThread) {
+                        // One that wasn't finished cleanly and doesn't play now is looked at again at the next start.
+                        if (made || Saver.whole(tmp)) resultUri = kept.finished(tmp, "$name.mp4")?.let(Uri::parse) else if (shots == 0) tmp.delete()
                     }
-                    tmp.delete()
+                    isVideo = resultUri != null
+                    // One that waits for the library has a message of its own.
+                    if (shots > 0 && resultUri == null && error == null && !kept.isKept("$name.mp4")) error = R.string.err_capture
                 }
                 _state.value = IntervalState(error = error, resultUri = resultUri, resultIsVideo = isVideo, resultShots = shots)
             }

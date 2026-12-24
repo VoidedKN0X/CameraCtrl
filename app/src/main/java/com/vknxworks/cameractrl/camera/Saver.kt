@@ -1,5 +1,6 @@
 package com.vknxworks.cameractrl.camera
 
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.ImageFormat
@@ -7,10 +8,13 @@ import android.hardware.camera2.DngCreator
 import android.hardware.camera2.TotalCaptureResult
 import android.media.ExifInterface
 import android.media.Image
+import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Size
+import com.vknxworks.cameractrl.container
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.min
@@ -28,27 +32,93 @@ object Saver {
             put(MediaStore.MediaColumns.DATE_TAKEN, System.currentTimeMillis())
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
-        val coll = if (video) MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        return runCatching { context.contentResolver.insert(collection(video), values) }.getOrNull()
+    }
+
+    private fun collection(video: Boolean): Uri =
+        if (video) MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
         else MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        return runCatching { context.contentResolver.insert(coll, values) }.getOrNull()
+
+    /** Makes a finished entry visible to other apps. False when the library refused. */
+    fun publish(context: Context, uri: Uri): Boolean =
+        runCatching { context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null) > 0 }.getOrDefault(false)
+
+    fun delete(context: Context, uri: Uri) {
+        runCatching { context.contentResolver.delete(uri, null, null) }
     }
 
-    fun finish(context: Context, uri: Uri) {
-        runCatching { context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null) }
-    }
+    /** The bytes stored so far under [uri], or -1 when that can't be told. */
+    fun size(context: Context, uri: Uri): Long =
+        runCatching { context.contentResolver.openFileDescriptor(uri, "r")!!.use { it.statSize } }.getOrDefault(-1L)
 
-    private inline fun write(context: Context, name: String, mime: String, block: (java.io.OutputStream) -> Unit): Uri? {
-        val uri = insert(context, name, mime, video = false) ?: return null
-        val ok = runCatching { context.contentResolver.openOutputStream(uri)!!.use(block) }.isSuccess
-        if (!ok) {
-            runCatching { context.contentResolver.delete(uri, null, null) }
-            return null
+    /** The phone's library for [KeptShots]: the folder and kind follow from the name. */
+    fun library(context: Context) = object : Library {
+        private fun video(name: String) = name.endsWith(".mp4")
+
+        override fun add(name: String, write: (java.io.OutputStream) -> Unit): String? {
+            val mime = when {
+                video(name) -> "video/mp4"
+                name.endsWith(".dng") -> "image/x-adobe-dng"
+                else -> "image/jpeg"
+            }
+            val uri = insert(context, name, mime, video(name)) ?: return null
+            val ok = runCatching { context.contentResolver.openOutputStream(uri)!!.use(write) }.isSuccess && publish(context, uri)
+            if (!ok) {
+                delete(context, uri)
+                return null
+            }
+            return uri.toString()
         }
-        finish(context, uri)
-        return uri
+
+        override fun find(name: String, file: java.io.File): String? = runCatching {
+            // Only visible entries of this app's own: without a permission no others are returned.
+            context.contentResolver.query(
+                collection(video(name)), arrayOf(MediaStore.MediaColumns._ID),
+                "${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND ${MediaStore.MediaColumns.SIZE} = ?", arrayOf(name, file.length().toString()), null,
+            )?.use { c -> if (c.moveToFirst()) ContentUris.withAppendedId(collection(video(name)), c.getLong(0)) else null }
+                ?.takeIf { uri -> same(context.contentResolver.openInputStream(uri)!!, file.inputStream()) }?.toString()
+        }.getOrNull()
+
+        override fun publish(id: String): Boolean {
+            val uri = Uri.parse(id)
+            if (publish(context, uri)) return true
+            // Gone (you deleted it, or Android did) is known only when the library answers.
+            return runCatching {
+                context.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns._ID), Bundle().apply { putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE) }, null)!!
+                    .use { it.count == 0 }
+            }.getOrDefault(false)
+        }
     }
 
-    fun saveJpeg(context: Context, image: Image, name: String): Uri? = saveJpegBytes(context, jpegBytes(image), name)
+    private fun same(a: java.io.InputStream, b: java.io.InputStream): Boolean = a.buffered().use { x ->
+        b.buffered().use { y ->
+            while (true) {
+                val c = x.read()
+                if (c != y.read()) return false
+                if (c < 0) return true
+            }
+            @Suppress("UNREACHABLE_CODE") false
+        }
+    }
+
+    /** Whether [file] is a complete photo or a video that plays. */
+    fun whole(file: java.io.File): Boolean =
+        if (".mp4" in file.name) plays { it.setDataSource(file.absolutePath) }
+        else runCatching {
+            java.io.RandomAccessFile(file, "r").use { f ->
+                f.length() > 4 && f.readUnsignedShort() == 0xFFD8 && f.run { seek(length() - 2); readUnsignedShort() } == 0xFFD9
+            }
+        }.getOrDefault(false)
+
+    fun plays(context: Context, uri: Uri): Boolean = plays { it.setDataSource(context, uri) }
+
+    private fun plays(open: (MediaMetadataRetriever) -> Unit): Boolean = runCatching {
+        MediaMetadataRetriever().use { r ->
+            open(r)
+            r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO) != null &&
+                (r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L) > 0L
+        }
+    }.getOrDefault(false)
 
     fun jpegBytes(image: Image): ByteArray {
         val buf = image.planes[0].buffer
@@ -56,28 +126,12 @@ object Saver {
     }
 
     fun saveJpegBytes(context: Context, bytes: ByteArray, name: String): Uri? =
-        write(context, "$name.jpg", "image/jpeg") { it.write(bytes) }
-
-    /** A finished JPEG file (night mode) into DCIM/CameraCtrl. */
-    fun saveJpegFile(context: Context, file: java.io.File, displayName: String): Uri? =
-        write(context, displayName, "image/jpeg") { out -> file.inputStream().use { it.copyTo(out) } }
-
-    /** A finished video file (a timelapse) into Movies/CameraCtrl. */
-    fun saveVideoFile(context: Context, file: java.io.File, displayName: String): Uri? {
-        val uri = insert(context, displayName, "video/mp4", video = true) ?: return null
-        val ok = runCatching { context.contentResolver.openOutputStream(uri)!!.use { out -> file.inputStream().use { it.copyTo(out) } } }.isSuccess
-        if (!ok) {
-            runCatching { context.contentResolver.delete(uri, null, null) }
-            return null
-        }
-        finish(context, uri)
-        return uri
-    }
+        context.container.kept.add("$name.jpg") { it.write(bytes) }?.let(Uri::parse)
 
     /** RAW16 is written as it comes; RAW10 and RAW12 are unpacked to 16 bits per pixel first. All become DNG files. */
     fun saveRaw(context: Context, image: Image, lens: Lens, result: TotalCaptureResult, orientation: Int, name: String): Uri? {
         val res = lens.physicalId?.let { result.physicalCameraTotalResults[it] } ?: result
-        return write(context, "$name.dng", "image/x-adobe-dng") { out ->
+        return context.container.kept.add("$name.dng") { out ->
             DngCreator(lens.chars, res).use { dng ->
                 dng.setOrientation(exifOrientation(orientation))
                 when (image.format) {
@@ -86,7 +140,7 @@ object Saver {
                     else -> throw IllegalArgumentException("unsupported raw format")
                 }
             }
-        }
+        }?.let(Uri::parse)
     }
 
     private fun exifOrientation(degrees: Int) = when (degrees) {

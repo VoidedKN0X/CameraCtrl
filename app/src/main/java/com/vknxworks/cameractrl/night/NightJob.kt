@@ -9,6 +9,7 @@ import android.media.Image
 import android.net.Uri
 import android.os.Build
 import com.vknxworks.cameractrl.camera.Saver
+import com.vknxworks.cameractrl.container
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.text.SimpleDateFormat
@@ -27,7 +28,7 @@ class NightJob(
     val expected: Int,
     private val orientation: Int,
     private val jpegQuality: Int,
-    private val name: String,
+    val name: String,
     /** A frame was let go, so the camera's image reader can hand over the next one. */
     private val onImageClosed: () -> Unit,
     private val onProgress: (received: Int) -> Unit,
@@ -130,23 +131,30 @@ class NightJob(
     private fun save(nv21: ByteArray, w: Int, h: Int, frames: Int): Uri? {
         val out = ByteArrayOutputStream(w * h / 3)
         if (!YuvImage(nv21, ImageFormat.NV21, w, h, null).compressToJpeg(Rect(0, 0, w, h), jpegQuality, out)) return null
-        val tmp = File(context.cacheDir, "night-$name.jpg")
-        try {
-            tmp.writeBytes(out.toByteArray())
-            val now = SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US).format(Date())
-            ExifInterface(tmp.absolutePath).apply {
-                setAttribute(ExifInterface.TAG_ORIENTATION, exifOrientation(orientation).toString())
-                setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, now)
-                setAttribute(ExifInterface.TAG_DATETIME, now)
-                setAttribute(ExifInterface.TAG_MAKE, Build.MANUFACTURER)
-                setAttribute(ExifInterface.TAG_MODEL, Build.MODEL)
-                // Honest about what this file is: several photos merged into one.
-                setAttribute(ExifInterface.TAG_SOFTWARE, "CameraCtrl night mode ($frames-frame merge)")
-                saveAttributes()
-            }
-            return Saver.saveJpegFile(context, tmp, "$name.jpg")
-        } finally {
+        val bytes = out.toByteArray()
+        val kept = context.container.kept
+        val tmp = kept.part("$name.jpg")
+        // No room for a copy here: straight into the library then.
+        if (runCatching { tmp.writeBytes(bytes) }.isFailure) {
             tmp.delete()
+            return Saver.saveJpegBytes(context, bytes, name)
+        }
+        // The details are worth less than the picture: without them it's saved all the same.
+        if (runCatching { describe(tmp, frames) }.isFailure || !Saver.whole(tmp)) tmp.writeBytes(bytes)
+        return kept.finished(tmp, "$name.jpg")?.let(Uri::parse)
+    }
+
+    private fun describe(file: File, frames: Int) {
+        val now = SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US).format(Date())
+        ExifInterface(file.absolutePath).apply {
+            setAttribute(ExifInterface.TAG_ORIENTATION, exifOrientation(orientation).toString())
+            setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, now)
+            setAttribute(ExifInterface.TAG_DATETIME, now)
+            setAttribute(ExifInterface.TAG_MAKE, Build.MANUFACTURER)
+            setAttribute(ExifInterface.TAG_MODEL, Build.MODEL)
+            // Honest about what this file is: several photos merged into one.
+            setAttribute(ExifInterface.TAG_SOFTWARE, "CameraCtrl night mode ($frames-frame merge)")
+            saveAttributes()
         }
     }
 

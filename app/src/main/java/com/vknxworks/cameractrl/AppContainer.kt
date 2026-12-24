@@ -1,6 +1,8 @@
 package com.vknxworks.cameractrl
 
 import android.content.Context
+import com.vknxworks.cameractrl.camera.KeptShots
+import com.vknxworks.cameractrl.camera.Saver
 import com.vknxworks.cameractrl.data.lock.LockVault
 import com.vknxworks.cameractrl.data.settings.AppSettings
 import com.vknxworks.cameractrl.data.settings.SettingsRepository
@@ -12,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /** Manual dependency container; one per process. */
 class AppContainer(val context: Context) {
@@ -26,28 +29,38 @@ class AppContainer(val context: Context) {
     /** Interval shooting and timelapses, which go on in a foreground service while the screen is dimmed or off. */
     val interval by lazy { IntervalRunner(context, appScope) }
 
+    /** Photos and videos that couldn't be put in the library yet. */
+    val kept = KeptShots(File(context.noBackupFilesDir, "unsaved"), Saver.library(context), Saver::whole)
+
     init {
         AppLock.onLocked = { onLocked() }
         val startedAt = System.currentTimeMillis()
-        appScope.launch(Dispatchers.IO) { clearLeftoverTempFiles(startedAt) }
+        appScope.launch(Dispatchers.IO) { recoverShots(startedAt) }
     }
 
     /**
-     * Night shots and timelapses are put together in a temporary file in the cache and deleted once the result
-     * is in the library. If the app was closed in the middle of that, the unfinished file was left behind (it
-     * can be large, and it is a picture or video). Nothing can resume it, so it's deleted at the next start.
-     * Only files last written before this start are touched, so a shot begun right after opening is never hit.
+     * What an earlier run left behind: a night shot or timelapse that was finished goes to the library after all, one
+     * the app was closed in the middle of can't be opened by anything and is deleted (it can be large).
      */
-    private fun clearLeftoverTempFiles(startedAt: Long) {
+    private fun recoverShots(startedAt: Long) {
         runCatching {
-            context.cacheDir.listFiles()?.forEach { file ->
-                val name = file.name
-                val leftover = name == "prepare.mp4" ||
-                    (name.startsWith("night-") && name.endsWith(".jpg")) ||
-                    (name.startsWith("CTRL_") && name.endsWith("_TIMELAPSE.mp4"))
-                if (leftover && file.isFile && file.lastModified() < startedAt) file.delete()
-            }
+            val cache = context.cacheDir.listFiles().orEmpty()
+            cache.filter { it.name == "prepare.mp4" && it.lastModified() < startedAt }.forEach { it.delete() }
+            // Where versions before 0.11.6 put them together.
+            kept.recover(startedAt, cache.filter { f ->
+                f.name.startsWith("night-") && f.name.endsWith(".jpg") || f.name.startsWith("CTRL_") && f.name.endsWith("_TIMELAPSE.mp4")
+            })
         }
+    }
+
+    /** Tries again to put in the library what couldn't be put there before. */
+    fun retryKept() {
+        appScope.launch(Dispatchers.IO) { runCatching { kept.retry() } }
+    }
+
+    /** A complete video that couldn't be made visible in the library: tried again later. */
+    fun publishLater(id: String) {
+        appScope.launch(Dispatchers.IO) { kept.publishLater(id) }
     }
 
     suspend fun enableLock(pin: String) {

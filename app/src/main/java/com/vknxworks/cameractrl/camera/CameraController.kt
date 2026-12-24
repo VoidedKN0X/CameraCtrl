@@ -32,6 +32,7 @@ import android.os.SystemClock
 import android.util.Size
 import android.view.Surface
 import com.vknxworks.cameractrl.R
+import com.vknxworks.cameractrl.container
 import com.vknxworks.cameractrl.night.NightExposure
 import com.vknxworks.cameractrl.night.NightJob
 import com.vknxworks.cameractrl.night.NightPreset
@@ -804,6 +805,8 @@ class CameraController(private val context: Context) {
     private suspend fun save(p: Pending, s: Setup, orient: Int) {
         var uri: Uri? = null
         var failed = false
+        // Not in the library yet, but kept: that has a message of its own.
+        var kept = false
         var rawUsed = false
         var jpegUsed = false
         var bytes: ByteArray? = null
@@ -813,16 +816,20 @@ class CameraController(private val context: Context) {
             if (p.wantRaw) {
                 val img = withTimeout(TIMEOUT) { p.raw.await() }.also { rawUsed = true }
                 img.use { uri = Saver.saveRaw(context, it, s.lens, result, orient, name) }
-                if (uri == null) failed = true
+                if (uri == null) { failed = true; kept = context.container.kept.isKept("$name.dng") }
             }
             if (p.wantJpeg) {
                 val img = withTimeout(TIMEOUT) { p.jpeg.await() }.also { jpegUsed = true }
                 val b = img.use { Saver.jpegBytes(it) }
                 bytes = b
-                if (p.saveJpeg) Saver.saveJpegBytes(context, b, name)?.let { uri = it } ?: run { failed = true }
+                if (p.saveJpeg) Saver.saveJpegBytes(context, b, name)?.let { uri = it } ?: run {
+                    kept = (!failed || kept) && context.container.kept.isKept("$name.jpg")
+                    failed = true
+                }
             }
         } catch (_: Exception) {
             failed = true
+            kept = false
         } finally {
             // An image that arrived after a failure or timeout is closed, so the reader never runs out.
             if (!rawUsed && !p.raw.completeExceptionally(IllegalStateException())) runCatching { p.raw.await().close() }
@@ -834,11 +841,11 @@ class CameraController(private val context: Context) {
                     lastUri = uri ?: it.lastUri,
                     lastIsVideo = if (uri != null) false else it.lastIsVideo,
                     // A bracketing series reports one error at its end.
-                    error = if (failed && p.onDone == null) R.string.err_capture else it.error,
+                    error = if (failed && !kept && p.onDone == null) R.string.err_capture else it.error,
                 )
             }
             p.onShot?.invoke(if (failed) null else bytes?.let { Shot(uri, it) })
-            p.onDone?.invoke(!failed)
+            p.onDone?.invoke(!failed || kept)
         }
     }
 
@@ -872,8 +879,9 @@ class CameraController(private val context: Context) {
                 } else null
             val frameNs = planned?.first ?: if (!m.auto && lens.manualSensor) m.exposureNs else lastAeNs
             var self: NightJob? = null
+            val name = newName() + "_NIGHT"
             val job = NightJob(
-                context, preset, n, jpegOrientation(lens), s.jpegQuality, newName() + "_NIGHT",
+                context, preset, n, jpegOrientation(lens), s.jpegQuality, name,
                 onImageClosed = { handler.post { drainNight() } },
                 onProgress = { k -> state.update { it.copy(nightFrames = k) } },
                 onDone = { uri, merged ->
@@ -882,7 +890,7 @@ class CameraController(private val context: Context) {
                         it.copy(
                             busy = false, nightFrames = 0, nightTotal = 0, lastNightMerged = if (uri != null) merged else it.lastNightMerged,
                             lastUri = uri ?: it.lastUri, lastIsVideo = if (uri != null) false else it.lastIsVideo,
-                            error = if (uri == null) R.string.err_capture else it.error,
+                            error = if (uri == null && !context.container.kept.isKept("$name.jpg")) R.string.err_capture else it.error,
                         )
                     }
                 },
@@ -1036,17 +1044,31 @@ class CameraController(private val context: Context) {
         val ok = runCatching { r.stop() }.isSuccess
         if (shutterSound) sound.play(MediaActionSound.STOP_VIDEO_RECORDING)
         val uri = recordUri
-        cleanupRecorder(keep = ok)
+        // The recorder can fail at the end and still leave a video that plays, or one a repair tool can read. Only when
+        // it wrote nothing at all there is nothing to keep.
+        closeRecorder()
+        val empty = !ok && uri != null && Saver.size(context, uri) == 0L
+        val broken = !ok && !empty && uri != null && !Saver.plays(context, uri)
+        cleanupRecorder(keep = !empty)
         startRepeating()
-        state.update { it.copy(recording = false, lastUri = if (ok) uri else it.lastUri, lastIsVideo = ok || it.lastIsVideo) }
+        state.update {
+            it.copy(
+                recording = false, lastUri = if (empty) it.lastUri else uri, lastIsVideo = !empty || it.lastIsVideo,
+                error = if (empty) R.string.err_capture else if (broken) R.string.err_video_damaged else it.error,
+            )
+        }
     }
 
-    private fun cleanupRecorder(keep: Boolean) {
+    private fun closeRecorder() {
         runCatching { recorder?.release() }
         recorder = null
         runCatching { recordPfd?.close() }
         recordPfd = null
-        recordUri?.let { if (keep) Saver.finish(context, it) else runCatching { context.contentResolver.delete(it, null, null) } }
+    }
+
+    private fun cleanupRecorder(keep: Boolean) {
+        closeRecorder()
+        recordUri?.let { if (!keep) Saver.delete(context, it) else if (!Saver.publish(context, it)) context.container.publishLater(it.toString()) }
         recordUri = null
     }
 
