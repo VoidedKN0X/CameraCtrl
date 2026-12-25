@@ -1,5 +1,7 @@
 package com.vknxworks.cameractrl
 
+import com.vknxworks.cameractrl.ui.components.SettingsNotice
+import com.vknxworks.cameractrl.ui.lock.AppLock
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -25,7 +27,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { CtrlWindow(this) { AppRoot() } }
+        setContent {
+            CtrlWindow(this) {
+                AppRoot()
+                if (AppLock.request == null) SettingsNotice(container.settings.safe)
+            }
+        }
     }
 
     /** The volume keys take a photo while the viewfinder has claimed them (see [ShutterKeys]). */

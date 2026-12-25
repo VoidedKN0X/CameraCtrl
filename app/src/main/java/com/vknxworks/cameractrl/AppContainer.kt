@@ -1,5 +1,6 @@
 package com.vknxworks.cameractrl
 
+import java.io.IOException
 import android.content.Context
 import com.vknxworks.cameractrl.camera.KeptShots
 import com.vknxworks.cameractrl.camera.Saver
@@ -82,11 +83,22 @@ class AppContainer(val context: Context) {
     /**
      * "Forgot PIN?": the PIN can't be recovered, so CameraCtrl's settings are reset and the lock turned off.
      * Photos and videos you took are in your library and aren't touched.
+     * False when the settings can't be cleared: the lock stays on then.
      */
-    suspend fun forgetEverything() {
-        settings.update { AppSettings() }
-        vault.disable()
+    suspend fun forgetEverything(): Boolean {
+        try {
+            settings.safe.wipe()
+        } catch (_: IOException) {
+            return false
+        }
+        // The lock last; when that can't be saved it stays on.
+        try {
+            vault.disable()
+        } catch (_: java.io.IOException) {
+            return false
+        }
         AppLock.markUnlocked()
+        return true
     }
 
     fun onLocked() {

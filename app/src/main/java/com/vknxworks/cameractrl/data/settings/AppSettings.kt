@@ -5,8 +5,6 @@ import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -23,12 +21,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.io.File
 import java.io.IOException
 
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "cameractrl")
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "cameractrl")
 
 /** How long CameraCtrl can be in the background before the app lock asks again (-1: only after a restart). */
 enum class LockTimeout(@StringRes val label: Int, val millis: Long) {
@@ -121,14 +120,18 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val closeUpSwitch = booleanPreferencesKey("close_up_switch")
     }
 
-    private val prefs: Flow<Preferences> = context.appDataStore.data.catch { e ->
-        if (e is IOException) emit(emptyPreferences()) else throw e
+    /** The settings file. While it can't be read, the standard settings count, and the app hides itself. */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/cameractrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
     }
 
-    private val current = MutableStateFlow(AppSettings())
+    private val prefs: Flow<Preferences> = safe.dataOrCautious
+
+    private val current = MutableStateFlow(safe.cautious.toSettings())
     private val read = MutableStateFlow(false)
 
-    /** The settings: the defaults until the saved ones have been read (see [loaded]). */
+    /** The settings: the cautious ones ([safe]) until the saved ones have been read (see [loaded]). */
     val settings: StateFlow<AppSettings> = current
 
     /**
@@ -157,6 +160,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
             read.value = true
         }
     }
+
+    /** The user's own settings, once they were read; null while they can't be. For whatever leaves the app, such as a settings file. */
+    suspend fun known(): AppSettings? = prefs.first().takeIf { it !== safe.cautious }?.toSettings()
 
     private fun Preferences.toSettings() = AppSettings(
         format = enumOr(this[K.format], PhotoFormat.RAW_JPEG),
@@ -189,10 +195,10 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         closeUpSwitch = this[K.closeUpSwitch] ?: true,
     )
 
-    /** Saves a change. If the phone's storage fails, the change is dropped instead of closing the app. */
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
+    /** Saves a change. False when that isn't possible: then nothing changed. */
+    suspend fun update(transform: (AppSettings) -> AppSettings): Boolean {
         try {
-            context.appDataStore.edit { p ->
+            safe.edit { p ->
                 val s = transform(p.toSettings())
                 p[K.format] = s.format.name
                 if (s.rawProfile != null) p[K.rawProfile] = s.rawProfile.name else p.remove(K.rawProfile)
@@ -223,8 +229,10 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
                 p[K.ultraHdr] = s.ultraHdr
                 p[K.closeUpSwitch] = s.closeUpSwitch
             }
-        } catch (e: IOException) {
-            // Nothing to do: the settings stay as they were.
+            return true
+        } catch (_: IOException) {
+            // The settings stay as they were.
+            return false
         }
     }
 }

@@ -140,7 +140,7 @@ class NightJob(
             return Saver.saveJpegBytes(context, bytes, name)
         }
         // The details are worth less than the picture: without them it's saved all the same.
-        if (runCatching { describe(tmp, frames) }.isFailure || !Saver.whole(tmp)) tmp.writeBytes(bytes)
+        if (runCatching { describe(tmp, frames) }.isFailure || Saver.whole(tmp) != true) tmp.writeBytes(bytes)
         return kept.finished(tmp, "$name.jpg")?.let(Uri::parse)
     }
 

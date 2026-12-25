@@ -127,7 +127,7 @@ data class CamState(
     val openKey: String? = null,
 )
 
-/** One interval shot: where it was saved (null when it wasn't), and the JPEG itself. */
+/** One interval shot: where it was saved (null when it wasn't, or when it waits for the library), and the JPEG itself. */
 class Shot(val uri: Uri?, val jpeg: ByteArray)
 
 /**
@@ -844,7 +844,7 @@ class CameraController(private val context: Context) {
                     error = if (failed && !kept && p.onDone == null) R.string.err_capture else it.error,
                 )
             }
-            p.onShot?.invoke(if (failed) null else bytes?.let { Shot(uri, it) })
+            p.onShot?.invoke(if (failed && !kept) null else bytes?.let { Shot(uri, it) })
             p.onDone?.invoke(!failed || kept)
         }
     }

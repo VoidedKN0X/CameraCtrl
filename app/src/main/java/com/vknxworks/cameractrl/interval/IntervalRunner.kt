@@ -121,6 +121,8 @@ class IntervalRunner(private val context: Context, private val scope: CoroutineS
         val tmp = kept.part("$name.mp4")
         val encoder = if (cfg.video) TimelapseEncoder(tmp, cfg.uhd, cfg.hevc) else null
         var shots = 0
+        // Photos in the library; one that waits for it has a message of its own.
+        var saved = 0
         var lastUri: Uri? = null
         var error: Int? = null
         try {
@@ -167,7 +169,7 @@ class IntervalRunner(private val context: Context, private val scope: CoroutineS
                         if (added) shots++
                     } else {
                         shots++
-                        lastUri = shot.uri
+                        if (shot.uri != null) { saved++; lastUri = shot.uri }
                     }
                     val thumb = withContext(encoderThread) { thumbnail(shot.jpeg) }
                     _state.update { it.copy(shots = shots, thumb = thumb ?: it.thumb) }
@@ -184,13 +186,13 @@ class IntervalRunner(private val context: Context, private val scope: CoroutineS
                     val made = withContext(encoderThread) { encoder.finish() }
                     withContext(encoderThread) {
                         // One that wasn't finished cleanly and doesn't play now is looked at again at the next start.
-                        if (made || Saver.whole(tmp)) resultUri = kept.finished(tmp, "$name.mp4")?.let(Uri::parse) else if (shots == 0) tmp.delete()
+                        if (made || Saver.whole(tmp) == true) resultUri = kept.finished(tmp, "$name.mp4")?.let(Uri::parse) else if (shots == 0) tmp.delete()
                     }
                     isVideo = resultUri != null
                     // One that waits for the library has a message of its own.
                     if (shots > 0 && resultUri == null && error == null && !kept.isKept("$name.mp4")) error = R.string.err_capture
                 }
-                _state.value = IntervalState(error = error, resultUri = resultUri, resultIsVideo = isVideo, resultShots = shots)
+                _state.value = IntervalState(error = error, resultUri = resultUri, resultIsVideo = isVideo, resultShots = if (encoder != null) shots else saved)
             }
         }
     }

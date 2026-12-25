@@ -23,12 +23,12 @@ interface Library {
  * and when you ask for it. Nothing here is ever deleted before it's in the library.
  *
  * Something still being made is there as "<name>.part" ([part]). If the app was closed meanwhile it stays behind;
- * [recover] keeps what turns out to be whole. The rest is only deleted when it didn't open at two starts, because one
- * failed read can also be the phone's.
+ * [recover] keeps what turns out to be whole. The rest is only deleted when it was cut off at two starts, and what can't
+ * be read (then [whole] says null) never is.
  *
  * Everything here does disk work: call it from a background thread.
  */
-class KeptShots(private val dir: File, private val library: Library, private val whole: (File) -> Boolean) {
+class KeptShots(private val dir: File, private val library: Library, private val whole: (File) -> Boolean?) {
     private val hidden = File(dir, "hidden.txt")
     private val _waiting = MutableStateFlow(0)
 
@@ -100,7 +100,8 @@ class KeptShots(private val dir: File, private val library: Library, private val
             if (!file.isFile || file.lastModified() >= startedAt) continue
             dir.mkdirs()
             val name = file.name.removeSuffix(PART).removeSuffix(REFUSED).removePrefix("night-")
-            if (whole(file)) file.renameTo(free(name))
+            val finished = whole(file) ?: continue
+            if (finished) file.renameTo(free(name))
             else if (file.name.endsWith(REFUSED)) file.delete()
             else File(dir, name + REFUSED).let { if (!it.exists()) file.renameTo(it) }
         }
@@ -145,7 +146,7 @@ class KeptShots(private val dir: File, private val library: Library, private val
 
     private companion object {
         const val PART = ".part"
-        /** It didn't open at one start; it gets another chance at the next. */
+        /** It was cut off, seen at one start; it gets another chance at the next. */
         const val REFUSED = ".refused"
     }
 }

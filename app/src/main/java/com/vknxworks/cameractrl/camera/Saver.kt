@@ -101,14 +101,9 @@ object Saver {
         }
     }
 
-    /** Whether [file] is a complete photo or a video that plays. */
-    fun whole(file: java.io.File): Boolean =
-        if (".mp4" in file.name) plays { it.setDataSource(file.absolutePath) }
-        else runCatching {
-            java.io.RandomAccessFile(file, "r").use { f ->
-                f.length() > 4 && f.readUnsignedShort() == 0xFFD8 && f.run { seek(length() - 2); readUnsignedShort() } == 0xFFD9
-            }
-        }.getOrDefault(false)
+    /** Whether [file] is a complete photo or video; null when it can't be read now. */
+    fun whole(file: java.io.File): Boolean? =
+        try { Contents.finished(file) || ".mp4" in file.name && plays { it.setDataSource(file.absolutePath) } } catch (_: java.io.IOException) { null }
 
     fun plays(context: Context, uri: Uri): Boolean = plays { it.setDataSource(context, uri) }
 

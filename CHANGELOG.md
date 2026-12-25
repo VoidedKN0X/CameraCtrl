@@ -4,6 +4,21 @@ What changed in each CameraCtrl release. Every release on the [Releases page](ht
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.11.7 (2026-12-25)
+
+Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, without internet and without a crash. **The camera was never opened:** the test builds weren't even allowed to ask for it, and photos and timelapses were made from drawn pictures. **Done with taps:** the PIN after the update from 0.11.6 with the app lock on; turning the lock off and on again; "Try again" and "Start over" after damaged settings, which 0.11.6 silently replaced by the standard ones and this version says and keeps; and "Forgot PIN?" to the end, after which only the empty settings and the lock's own switched-off files were left. **Done with test commands and drawn pictures:** a series of four while the library refused every photo, where 0.11.6 stopped after three and this version took all four, kept them and saved them later; a refused timelapse and a refused photo, saved at the next start; an unfinished timelapse, removed after two starts; and a damaged lock file, where the PIN still worked. **Only in automatic tests:** telling from the file whether a photo or video is cut off, a full storage, a lock that can't be turned off or reset because nothing can be saved, and both lock files damaged. **Only read in the code:** the export of settings, and that a file that can't be read right now isn't removed. **Not tried:** a real camera and a real fingerprint.
+
+### Fixed
+- **An interval series goes on when your library doesn't take a photo.** The photo is kept and saved later, so it no longer counts as a failed one.
+- **Whether a kept photo or video is complete is told by the file itself,** not by whether Android can open it at that moment. What can't be read right now is never removed as unfinished.
+- **Settings that can't be read are no longer taken for the standard ones.** CameraCtrl says so and lets you try again or start over. Until then CameraCtrl hides itself in screenshots and recent apps, and nothing is written over the damaged file.
+- **A damaged lock file no longer turns the app lock off.** CameraCtrl keeps a second copy, and your PIN is checked with that. If both can't be read, the app stays locked.
+- Turning the app lock off only counts once that is saved. When it can't be, the lock stays on, your PIN keeps working and CameraCtrl says so.
+- An exported settings file always holds your own settings, also when Android ended CameraCtrl while you were choosing where to save it.
+
+### Good to know
+- A settings file that was cut off exactly between two settings still looks complete to Android. CameraCtrl then can't tell: what was cut off is back to the standard setting, without a message. It came up once in these tests with a file cut on purpose; settings are saved in one step, so it is unlikely on your phone.
+
 ## v0.11.6 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones. The camera was never opened: photos, night shots, timelapses and videos were made from drawn pictures. Tried: a library that refuses everything, where 0.11.5 lost the timelapse, the night photo and the photo, and this version kept them, said so in the viewfinder and saved them after a tap; a recorder that fails at the end or halfway, where 0.11.5 deleted the video; a video that stayed hidden; and closing the app by force right after a timelapse was finished, also across the update, and right after it was saved. A storage that is really full was not tried.

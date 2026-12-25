@@ -110,6 +110,14 @@ class KeptShotsTest {
         assertEquals(emptyList<String>(), left())
     }
 
+    @Test fun whatCanNotBeReadIsNeverDeleted() {
+        shots().make("a.mp4")
+        repeat(4) { KeptShots(File(dir, "unsaved"), library) { null }.recover(Long.MAX_VALUE) }
+        assertEquals(listOf("a.mp4.part"), left())
+        shots().recover(Long.MAX_VALUE)
+        assertEquals(mapOf("a.mp4" to "a.mp4 end"), library.stored)
+    }
+
     @Test fun aNameInUseIsNeverWrittenOver() {
         library.refuses = true
         val s = shots()
