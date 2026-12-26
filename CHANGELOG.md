@@ -4,6 +4,20 @@ What changed in each CameraCtrl release. Every release on the [Releases page](ht
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.11.8 (2026-12-26)
+
+CHECKED_LINE
+
+### Changed
+- **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
+
+### Fixed
+- Turning the lock off is refused when the app locks at that same moment.
+- Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
+- The PIN keys no longer move when a longer message comes or goes.
+- The message when "Forgot PIN?" couldn't delete everything is short enough to be read whole.
+- After a wrong PIN, some of the keys you had pressed lost their background.
+
 ## v0.11.7 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, without internet and without a crash. **The camera was never opened:** the test builds weren't even allowed to ask for it, and photos and timelapses were made from drawn pictures. **Done with taps:** the PIN after the update from 0.11.6 with the app lock on; turning the lock off and on again; "Try again" and "Start over" after damaged settings, which 0.11.6 silently replaced by the standard ones and this version says and keeps; and "Forgot PIN?" to the end, after which only the empty settings and the lock's own switched-off files were left. **Done with test commands and drawn pictures:** a series of four while the library refused every photo, where 0.11.6 stopped after three and this version took all four, kept them and saved them later; a refused timelapse and a refused photo, saved at the next start; an unfinished timelapse, removed after two starts; and a damaged lock file, where the PIN still worked. **Only in automatic tests:** telling from the file whether a photo or video is cut off, a full storage, a lock that can't be turned off or reset because nothing can be saved, and both lock files damaged. **Only read in the code:** the export of settings, and that a file that can't be read right now isn't removed. **Not tried:** a real camera and a real fingerprint.

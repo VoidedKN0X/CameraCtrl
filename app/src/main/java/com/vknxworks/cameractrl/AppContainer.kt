@@ -5,7 +5,6 @@ import android.content.Context
 import com.vknxworks.cameractrl.camera.KeptShots
 import com.vknxworks.cameractrl.camera.Saver
 import com.vknxworks.cameractrl.data.lock.LockVault
-import com.vknxworks.cameractrl.data.settings.AppSettings
 import com.vknxworks.cameractrl.data.settings.SettingsRepository
 import com.vknxworks.cameractrl.interval.IntervalRunner
 import com.vknxworks.cameractrl.ui.lock.AppLock
@@ -69,9 +68,8 @@ class AppContainer(val context: Context) {
         withContext(Dispatchers.Default) { vault.setUp(pin) }
     }
 
-    fun disableLock() {
-        vault.disable()
-    }
+    /** After the PIN was confirmed. Nothing is sealed with the lock here. Throws, still on, when it can't or the app locked. */
+    fun disableLock() = vault.turnOff()
 
     /**
      * The key behind the PIN can't be used any more and the fingerprint doesn't open the lock either. Unlike "Forgot
