@@ -1,4 +1,7 @@
 package com.vknxworks.cameractrl.ui.camera
+import com.vknxworks.cameractrl.ui.theme.CameraCtrlTheme
+import androidx.core.view.WindowCompat
+import androidx.compose.foundation.isSystemInDarkTheme
 import com.vknxworks.cameractrl.ui.theme.secretTaps
 import com.vknxworks.cameractrl.ui.theme.EggKind
 import com.vknxworks.cameractrl.ui.theme.rememberEgg
@@ -222,7 +225,21 @@ fun CameraScreen(launch: CameraLaunch = CameraLaunch()) {
         return
     }
     val mode = if (chosenMode in launch.modes) chosenMode else Mode.PHOTO
-    Viewfinder(lenses, mode, run, launch) { chosenMode = it }
+    OnBlack { Viewfinder(lenses, mode, run, launch) { chosenMode = it } }
+}
+
+/** The viewfinder is black in both themes: its accents, and the phone's status bar over it, are the dark theme's. */
+@Composable
+private fun OnBlack(content: @Composable () -> Unit) {
+    val light = !isSystemInDarkTheme()
+    val window = LocalContext.current.findActivity()?.window
+    DisposableEffect(window, light) {
+        val bars = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
+        fun set(on: Boolean) { bars?.isAppearanceLightStatusBars = on; bars?.isAppearanceLightNavigationBars = on }
+        set(false)
+        onDispose { set(light) }
+    }
+    CameraCtrlTheme(dark = true, content)
 }
 
 @Composable
@@ -718,7 +735,7 @@ private fun Viewfinder(lenses: List<Lens>, mode: Mode, run: IntervalState, launc
 
     // ---------- A scanned code ----------
     cam.scanned?.let { found ->
-        if (mode == Mode.SCAN) ScanResultSheet(found, onDismiss = { controller.resumeScan() })
+        if (mode == Mode.SCAN) CameraCtrlTheme { ScanResultSheet(found, onDismiss = { controller.resumeScan() }) }
     }
 
     // ---------- Another app's photo: use it or take it again ----------

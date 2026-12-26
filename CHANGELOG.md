@@ -13,6 +13,7 @@ CHECKED_LINE
 
 ### Fixed
 - **The camera picture no longer covers the buttons.** On a phone with ColorOS it ran over the top bar and the lens buttons in Pro and Video. It now gets smaller when there is less room.
+- In the light theme, the chosen mode, lens and Pro setting can be read on the black camera page. They took the light theme's colour, too dark to read on black. The phone's status bar is light there now too.
 - Turning the lock off is refused when the app locks at that same moment.
 - Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
 - The PIN keys no longer move when a longer message comes or goes.
