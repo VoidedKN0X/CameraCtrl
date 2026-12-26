@@ -17,6 +17,7 @@ CHECKED_LINE
 - The PIN keys no longer move when a longer message comes or goes.
 - The message when "Forgot PIN?" couldn't delete everything is short enough to be read whole.
 - After a wrong PIN, some of the keys you had pressed lost their background.
+- When your settings can't be read, saving them to a file no longer leaves an empty file behind.
 
 ## v0.11.7 (2026-12-25)
 
