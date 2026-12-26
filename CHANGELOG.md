@@ -12,7 +12,7 @@ CHECKED_LINE
 - **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
 
 ### Fixed
-- **The camera picture no longer covers the buttons.** On some phones it ran over the top bar and the lens buttons in Pro and Video. It now gets smaller when there is less room.
+- **The camera picture no longer covers the buttons.** On a phone with ColorOS it ran over the top bar and the lens buttons in Pro and Video. It now gets smaller when there is less room.
 - Turning the lock off is refused when the app locks at that same moment.
 - Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
 - The PIN keys no longer move when a longer message comes or goes.
