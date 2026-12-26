@@ -286,7 +286,7 @@
     <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
     <!-- Easter eggs -->
     <string name="egg_spielberg">Easy there, Spielberg 🎬</string>
-    <string name="settings_file_unreadable">Not possible now: your settings can\'t be read. Open the app again to try again or start over.</string>
+    <string name="settings_file_unreadable">Not possible now: your settings can\'t be read. Open the app again.</string>
     <string name="settings_unreadable">Your settings can\'t be read</string>
     <string name="settings_unreadable_body">The file with your settings is damaged or empty. Nothing was changed. Until it can be read, the standard settings count, with everything that hides or protects something turned on, and changes to settings aren\'t saved.</string>
     <string name="settings_unreadable_try_again">Try again</string>

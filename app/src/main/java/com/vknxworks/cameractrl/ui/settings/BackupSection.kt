@@ -49,6 +49,7 @@ fun BackupGroup() {
         scope.launch {
             // A file with the standard settings would look as if they were yours.
             val own = c.settings.known() ?: run {
+                withContext(Dispatchers.IO) { com.vknxworks.cameractrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
                 Toast.makeText(context, R.string.settings_file_unreadable, Toast.LENGTH_LONG).show()
                 return@launch
             }
