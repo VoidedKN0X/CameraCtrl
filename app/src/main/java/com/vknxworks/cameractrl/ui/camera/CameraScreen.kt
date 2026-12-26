@@ -575,7 +575,8 @@ private fun Viewfinder(lenses: List<Lens>, mode: Mode, run: IntervalState, launc
                 } else {
                     lens.pixelArray?.let { minOf(it.width, it.height).toFloat() / maxOf(it.width, it.height) } ?: 0.75f
                 }
-                Box(Modifier.fillMaxWidth().aspectRatio(ratio, matchHeightConstraintsFirst = false)) {
+                // (No fillMaxWidth: with little height left the picture gets narrower instead of covering the controls.)
+                Box(Modifier.aspectRatio(ratio)) {
                     AndroidView(
                         factory = { ctx ->
                             TextureView(ctx).also { textureView = it }.apply {
