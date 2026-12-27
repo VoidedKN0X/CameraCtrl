@@ -18,6 +18,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -95,7 +96,8 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun NightPanel(preset: NightPreset, enabled: Boolean, note: Boolean = true, onPick: (NightPreset) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Under each other when large text leaves no room for both.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Pill(stringResource(R.string.night_handheld, NightPreset.HANDHELD.frames), preset == NightPreset.HANDHELD, enabled) { onPick(NightPreset.HANDHELD) }
             Pill(stringResource(R.string.night_tripod, NightPreset.TRIPOD.frames), preset == NightPreset.TRIPOD, enabled) { onPick(NightPreset.TRIPOD) }
         }
