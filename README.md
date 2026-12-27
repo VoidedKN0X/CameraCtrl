@@ -10,6 +10,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/CameraCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-photo.png" width="200" alt="Photo">
+<img src=".github/assets/screenshots/2-pro.png" width="200" alt="Pro">
+<img src=".github/assets/screenshots/3-video.png" width="200" alt="Video">
+<img src=".github/assets/screenshots/4-night.png" width="200" alt="Night">
+</p>
+
 ## Features
 
 - **RAW from the sensor:** saves DNG files with the sensor's own data, before the phone's processing. Open them in [LumenCtrl](https://github.com/VoidedKN0X/LumenCtrl) or any RAW editor
