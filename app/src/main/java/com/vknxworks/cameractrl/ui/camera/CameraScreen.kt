@@ -38,6 +38,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -1020,7 +1021,7 @@ private enum class ProTab { ISO, SHUTTER, FOCUS, WB, EV }
 private fun ProPanel(lens: Lens, m: Manual, mode: Mode, onChange: (Manual) -> Unit) {
     var tab by remember { mutableStateOf(ProTab.ISO) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             ProTab.entries.forEach { t ->
                 val value = when (t) {
                     ProTab.ISO -> if (m.auto) stringResource(R.string.auto) else m.iso.toString()

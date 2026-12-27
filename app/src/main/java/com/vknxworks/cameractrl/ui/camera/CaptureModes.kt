@@ -64,9 +64,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.vknxworks.cameractrl.R
 import com.vknxworks.cameractrl.data.settings.AppSettings
@@ -132,18 +135,24 @@ private fun stopLabel(r: StopRule): String = when (r) {
 /** Interval, when to stop, photos or a timelapse video, and what that makes. */
 @Composable
 internal fun IntervalPanel(settings: AppSettings, note: Boolean = true, onChange: ((AppSettings) -> AppSettings) -> Unit) {
+    val everyLabel = stringResource(R.string.interval_every)
+    val stop = stringResource(R.string.interval_stop_after)
+    val save = stringResource(R.string.interval_save)
+    // As wide as the longest of the three, so no word is broken in two and the choices start under each other.
+    val measurer = rememberTextMeasurer()
+    val width = with(LocalDensity.current) { listOf(everyLabel, stop, save).maxOf { measurer.measure(it, CtrlType.Label).size.width }.toDp() + 8.dp }.coerceAtLeast(64.dp)
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        ChoiceRow(stringResource(R.string.interval_every)) {
+        ChoiceRow(everyLabel, width) {
             INTERVAL_CHOICES.forEach { s ->
                 Pill(secondsLabel(s), settings.intervalSeconds == s) { onChange { it.copy(intervalSeconds = s) } }
             }
         }
-        ChoiceRow(stringResource(R.string.interval_stop_after)) {
+        ChoiceRow(stop, width) {
             STOP_CHOICES.forEach { r ->
                 Pill(stopLabel(r), settings.intervalStop == r) { onChange { it.copy(intervalStop = r) } }
             }
         }
-        ChoiceRow(stringResource(R.string.interval_save)) {
+        ChoiceRow(save, width) {
             Pill(stringResource(R.string.interval_out_video), settings.intervalVideo) { onChange { it.copy(intervalVideo = true) } }
             Pill(stringResource(R.string.interval_out_photos), !settings.intervalVideo) { onChange { it.copy(intervalVideo = false) } }
         }
@@ -165,9 +174,9 @@ internal fun IntervalPanel(settings: AppSettings, note: Boolean = true, onChange
 }
 
 @Composable
-private fun ChoiceRow(label: String, content: @Composable () -> Unit) {
+private fun ChoiceRow(label: String, width: Dp, content: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = CtrlType.Label, color = Dim, modifier = Modifier.padding(start = 16.dp).width(64.dp))
+        Text(label, style = CtrlType.Label, color = Dim, modifier = Modifier.padding(start = 16.dp).width(width))
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(end = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { content() }
     }
 }

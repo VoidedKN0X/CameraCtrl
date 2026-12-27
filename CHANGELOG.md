@@ -12,6 +12,7 @@ CHECKED_LINE
 - The shutter button's white ring no longer disappears in Photo.
 - With PRO on, Night and Interval keep their own options. Before, they were gone until you turned PRO off.
 - With large text or a small screen, these controls scroll. The picture and the shutter button keep their place.
+- With the largest text, white balance and exposure in PRO are no longer squeezed or missing, and the words beside the interval's choices aren't broken in two.
 - On a phone without a camera, there is a way to the settings.
 
 ## v0.11.8 (2026-12-27)
