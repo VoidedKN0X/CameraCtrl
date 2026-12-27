@@ -4,7 +4,7 @@ What changed in each CameraCtrl release. Every release on the [Releases page](ht
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v0.11.8 (2026-12-26)
+## v0.11.8 (2026-12-27)
 
 CHECKED_LINE
 
@@ -12,7 +12,7 @@ CHECKED_LINE
 - **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
 
 ### Fixed
-- **The camera picture no longer covers the buttons.** On a phone with ColorOS it ran over the top bar and the lens buttons in Pro and Video. It now gets smaller when there is less room.
+- **The camera picture no longer covers the buttons.** In Pro and Video it ran over the top bar and, depending on the phone, over the lens buttons or the shutter button. It was seen on a phone with ColorOS and on a Galaxy S9. The picture now gets smaller when there is less room.
 - In the light theme, the chosen mode, lens and Pro setting can be read on the black camera page. They took the light theme's colour, too dark to read on black. The phone's status bar is light there now too.
 - Turning the lock off is refused when the app locks at that same moment.
 - Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
