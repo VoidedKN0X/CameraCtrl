@@ -93,13 +93,13 @@ import kotlinx.coroutines.delay
 
 /** Tripod or handheld, and what night mode does, said plainly. */
 @Composable
-internal fun NightPanel(preset: NightPreset, enabled: Boolean, onPick: (NightPreset) -> Unit) {
+internal fun NightPanel(preset: NightPreset, enabled: Boolean, note: Boolean = true, onPick: (NightPreset) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Pill(stringResource(R.string.night_handheld, NightPreset.HANDHELD.frames), preset == NightPreset.HANDHELD, enabled) { onPick(NightPreset.HANDHELD) }
             Pill(stringResource(R.string.night_tripod, NightPreset.TRIPOD.frames), preset == NightPreset.TRIPOD, enabled) { onPick(NightPreset.TRIPOD) }
         }
-        Text(
+        if (note) Text(
             stringResource(if (preset == NightPreset.TRIPOD) R.string.night_note_tripod else R.string.night_note_handheld, preset.frames),
             style = CtrlType.Label,
             color = Dim,
@@ -129,7 +129,7 @@ private fun stopLabel(r: StopRule): String = when (r) {
 
 /** Interval, when to stop, photos or a timelapse video, and what that makes. */
 @Composable
-internal fun IntervalPanel(settings: AppSettings, onChange: ((AppSettings) -> AppSettings) -> Unit) {
+internal fun IntervalPanel(settings: AppSettings, note: Boolean = true, onChange: ((AppSettings) -> AppSettings) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         ChoiceRow(stringResource(R.string.interval_every)) {
             INTERVAL_CHOICES.forEach { s ->
@@ -158,7 +158,7 @@ internal fun IntervalPanel(settings: AppSettings, onChange: ((AppSettings) -> Ap
             else -> stringResource(R.string.interval_summary_photos, shots, formatDuration(plan.expectedDurationMs ?: 0L))
         }
         Text(summary, style = CtrlType.Status, color = Ink, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-        Text(stringResource(R.string.interval_note), style = CtrlType.Label, color = Dim, modifier = Modifier.padding(horizontal = 16.dp))
+        if (note) Text(stringResource(R.string.interval_note), style = CtrlType.Label, color = Dim, modifier = Modifier.padding(horizontal = 16.dp))
     }
 }
 

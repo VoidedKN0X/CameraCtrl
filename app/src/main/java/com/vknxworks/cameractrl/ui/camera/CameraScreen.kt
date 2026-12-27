@@ -1,4 +1,7 @@
 package com.vknxworks.cameractrl.ui.camera
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import com.vknxworks.cameractrl.ui.theme.CameraCtrlTheme
 import androidx.core.view.WindowCompat
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -213,6 +216,8 @@ fun CameraScreen(launch: CameraLaunch = CameraLaunch()) {
     }
     if (lenses.isEmpty()) {
         MessageView(Icons.Outlined.PhotoCamera, stringResource(R.string.no_camera))
+        // The way to the settings (the app lock, a settings file) doesn't depend on a camera.
+        if (!launch.restricted) Box(Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp), contentAlignment = Alignment.CenterEnd) { ProfileButton() }
         return
     }
     // An interval run has the camera (in its foreground service): show the run, not the viewfinder.
@@ -678,14 +683,19 @@ private fun Viewfinder(lenses: List<Lens>, mode: Mode, run: IntervalState, launc
             }
 
             // ---------- Pro controls, or the mode's own options ----------
-            AnimatedVisibility(pro && mode != Mode.SCAN, enter = fadeIn(), exit = fadeOut()) {
-                ProPanel(lens, manual, mode) { manual = it }
-            }
-            if (!pro && mode == Mode.NIGHT) {
-                NightPanel(settings.nightPreset, enabled = !cam.busy) { p -> scope.launch { c.settings.update { it.copy(nightPreset = p) } } }
-            }
-            if (!pro && mode == Mode.INTERVAL) {
-                IntervalPanel(settings) { t -> scope.launch { c.settings.update(t) } }
+            // Together at most about a third of the screen: with large text or a small screen they scroll, and the
+            // preview and the shutter row keep their place.
+            Column(Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.36f).dp).verticalScroll(rememberScrollState())) {
+                AnimatedVisibility(pro && mode != Mode.SCAN, enter = fadeIn(), exit = fadeOut()) {
+                    ProPanel(lens, manual, mode) { manual = it }
+                }
+                // With PRO on they stay reachable, without their explanation: both apply to the same photo or run.
+                if (mode == Mode.NIGHT) {
+                    NightPanel(settings.nightPreset, enabled = !cam.busy, note = !pro) { p -> scope.launch { c.settings.update { it.copy(nightPreset = p) } } }
+                }
+                if (mode == Mode.INTERVAL) {
+                    IntervalPanel(settings, note = !pro) { t -> scope.launch { c.settings.update(t) } }
+                }
             }
 
             // ---------- Shutter row ----------
@@ -910,7 +920,8 @@ private fun Shutter(mode: Mode, recording: Boolean, enabled: Boolean, onClick: (
     )
     val inner by animateFloatAsState(if (recording) 0.45f else 0.82f, label = "shutter")
     Box(
-        Modifier.size(78.dp).clip(CircleShape).border(BorderStroke(4.dp, Ink), CircleShape)
+        // The ring outside the clip: inside it, it stayed away in PHOTO once the dimming ended (alpha back to 1).
+        Modifier.size(78.dp).border(BorderStroke(4.dp, Ink), CircleShape).clip(CircleShape)
             .clickable(enabled = enabled || recording, onClick = onClick, role = Role.Button)
             // The name for TalkBack, in every mode: the picture inside only exists in some of them.
             .semantics { contentDescription = label }
