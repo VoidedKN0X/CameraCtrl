@@ -112,7 +112,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -1017,11 +1019,17 @@ private fun ratioLabel(r: Float): String {
 
 private enum class ProTab { ISO, SHUTTER, FOCUS, WB, EV }
 
+/** The five over the whole width; when large text needs a second line, each line from the left. */
+private val ProTabs = object : Arrangement.Horizontal {
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, layoutDirection: LayoutDirection, outPositions: IntArray) =
+        with(if (sizes.size == ProTab.entries.size) Arrangement.SpaceBetween else Arrangement.Start) { arrange(totalSize, sizes, layoutDirection, outPositions) }
+}
+
 @Composable
 private fun ProPanel(lens: Lens, m: Manual, mode: Mode, onChange: (Manual) -> Unit) {
     var tab by remember { mutableStateOf(ProTab.ISO) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = ProTabs) {
             ProTab.entries.forEach { t ->
                 val value = when (t) {
                     ProTab.ISO -> if (m.auto) stringResource(R.string.auto) else m.iso.toString()
