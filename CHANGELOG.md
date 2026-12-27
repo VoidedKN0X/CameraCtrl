@@ -6,7 +6,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.11.8 (2026-12-27)
 
-CHECKED_LINE
+Checked before this release was published, with test builds shrunk like the released ones, without internet, and without a crash. **The real camera was never opened:** a drawn, numbered picture took its place. **On a Samsung Galaxy S9:** after updating from 0.11.7 with the app lock on, the PIN still worked and a wrong one was refused. **The picture:** in Photo it had the same place and size as in 0.11.7; in Pro and Video it stayed in the middle and clear of the top bar and the buttons, where 0.11.7 covered them; tapping to focus pointed at the square that was tapped, in all three; Photo and Video also with large text. **App lock:** off and on again, each with a restart; Cancel and Back tapped while it was being saved; the PIN page with the phone on its side, in Dutch and German with large text, where digits already typed stayed; "Forgot PIN?" to the end. **With CameraCtrl ended by Android while the file page was open:** the settings were saved whole, also over an earlier, longer file; and when they couldn't be read, no new file was left and an earlier one stayed as it was. **Looks:** the pages in the light theme and with large and the largest text, and the first page in Dutch, German and French. Turning on the fingerprint asked for the PIN first and stayed off after a wrong PIN and Back, with a stand-in for the finger. **Not tried:** a real camera, taking a photo or a video, and a real finger.
 
 ### Changed
 - **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
