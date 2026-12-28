@@ -218,9 +218,11 @@ fun CameraScreen(launch: CameraLaunch = CameraLaunch()) {
         return
     }
     if (lenses.isEmpty()) {
-        MessageView(Icons.Outlined.PhotoCamera, stringResource(R.string.no_camera))
-        // The way to the settings (the app lock, a settings file) doesn't depend on a camera.
-        if (!launch.restricted) Box(Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp), contentAlignment = Alignment.CenterEnd) { ProfileButton() }
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            // The way to the settings (the app lock, a settings file) doesn't depend on a camera.
+            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.End) { if (!launch.restricted) ProfileButton() }
+            MessageView(Icons.Outlined.PhotoCamera, stringResource(R.string.no_camera))
+        }
         return
     }
     // An interval run has the camera (in its foreground service): show the run, not the viewfinder.

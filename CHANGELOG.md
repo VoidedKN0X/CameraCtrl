@@ -4,7 +4,7 @@ What changed in each CameraCtrl release. Every release on the [Releases page](ht
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v0.11.9 (2026-12-27)
+## v0.11.9 (2026-12-28)
 
 CHECKED_LINE
 
