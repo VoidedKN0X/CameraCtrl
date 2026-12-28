@@ -652,6 +652,7 @@ private fun PinLockScreen() {
         CtrlAlertDialog(
             onDismissRequest = { forgetting = false },
             title = { Text(stringResource(R.string.lock_forgot_title)) },
+            scrolls = true,
             text = { Text(stringResource(R.string.lock_forgot_body)) },
             confirmButton = {
                 TextButton(onClick = {

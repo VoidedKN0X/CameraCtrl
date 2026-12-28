@@ -1,4 +1,11 @@
 package com.vknxworks.cameractrl.ui.components
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import com.vknxworks.cameractrl.ui.theme.islandToggle
@@ -409,8 +416,13 @@ fun CtrlAlertDialog(
     dismissButton: (@Composable () -> Unit)? = null,
     title: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null,
+    // Protects a destructive confirmation from other apps' overlays while it shows.
     guard: Boolean = false,
+    // The text scrolls when large letters leave too little room. Not for a text with its own scrolling. On a low
+    // screen (a phone on its side) every text scrolls, together with the title.
+    scrolls: Boolean = false,
 ) {
+    val low = text != null && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
@@ -418,8 +430,21 @@ fun CtrlAlertDialog(
             confirmButton()
         },
         dismissButton = dismissButton,
-        title = title,
-        text = text,
+        title = title.takeUnless { low },
+        text = if (text == null || !scrolls && !low) text else ({
+            Column {
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    if (low && title != null) {
+                        CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) {
+                            ProvideTextStyle(MaterialTheme.typography.headlineSmall) { title() }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                    }
+                    // A text that scrolls by itself needs a limit inside the scrolling one.
+                    Column(Modifier.heightIn(max = 4000.dp)) { text() }
+                }
+            }
+        }),
         modifier = Modifier.border(1.dp, CtrlColors.Outline, CtrlShapes.Dialog),
         shape = CtrlShapes.Dialog,
         containerColor = CtrlColors.Surface,
