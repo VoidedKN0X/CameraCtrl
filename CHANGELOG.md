@@ -14,7 +14,7 @@ Checked before this release was published, on a Samsung Galaxy S9, with test bui
 - With large text or a small screen, these controls scroll. The picture and the shutter button keep their place.
 - With the largest text, white balance and exposure in PRO are no longer squeezed or missing, and the words beside the interval's choices aren't broken in two.
 - On a phone without a camera, there is a way to the settings.
-- With large text, the words of a question can be scrolled. Before, their end was cut off: "Import settings?" didn't show every setting that would change. With the phone on its side the question is also wider.
+- With large text, the words of a question can be scrolled. Before, their end was cut off: "Import settings?" didn't show every setting that would change. With the phone on its side the question is also wider. Long buttons no longer touch each other.
 
 ## v0.11.8 (2026-12-27)
 

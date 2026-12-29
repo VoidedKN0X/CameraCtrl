@@ -1,4 +1,5 @@
 package com.vknxworks.cameractrl.ui.components
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalDensity
@@ -428,9 +429,12 @@ fun CtrlAlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
             GuardWindow(guard)
-            confirmButton()
+            // Under each other when they don't fit beside each other. Material's own row lets a button of two lines touch the next.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
+                dismissButton?.invoke()
+                confirmButton()
+            }
         },
-        dismissButton = dismissButton,
         title = title.takeUnless { low },
         text = if (text == null || !scrolls && !low) text else ({
             Column {
